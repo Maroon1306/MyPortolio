@@ -1,0 +1,189 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "skills": "Skills",
+    "experience": "Experience",
+    "projects": "Projects",
+    "services": "Services",
+    "contact": "Contact"
+  },
+  "hero": {
+    "title": "Full Stack Developer",
+    "subtitle": "Crafting digital experiences with React, Node.js & Modern Web Technologies",
+    "description": "I transform ideas into elegant, scalable web applications. Specialized in React, Node.js, Express, and PostgreSQL.",
+    "cta": "View My Work",
+    "contact": "Get in Touch"
+  },
+  "about": {
+    "title": "About Me",
+    "description": "I'm a passionate Full Stack Developer from Madagascar with 3+ years of experience building web applications. I love creating beautiful, functional interfaces and robust backend systems.",
+    "passion": "My passion lies in creating innovative solutions that solve real-world problems.",
+    "learning": "I'm constantly learning new technologies and best practices in web development."
+  },
+  "skills": {
+    "title": "Skills & Expertise",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "database": "Database",
+    "tools": "Tools & Others",
+    "categories": {
+      "frontend": ["React.js", "Vue.js", "JavaScript", "TypeScript", "TailwindCSS", "Bootstrap"],
+      "backend": ["Node.js", "Express.js", "Symfony", "Drupal", "REST API", "Shopify App Development"],
+      "database": ["PostgreSQL", "MySQL", "Firebase"],
+      "tools": ["Git/GitHub", "Docker", "Agile", "REST API Design"]
+    }
+  },
+  "experience": {
+    "title": "Professional Experience",
+    "current": "Current",
+    "positions": [
+      {
+        "title": "Full Stack Developer",
+        "company": "Digidatale",
+        "period": "2025 - Present",
+        "description": "Developing full stack web applications with React and Node.js"
+      },
+      {
+        "title": "Full Stack Developer",
+        "company": "TAN'IT Technologie",
+        "period": "2023 - 2024",
+        "description": "Built and maintained multiple web applications using modern tech stack"
+      },
+      {
+        "title": "Junior Developer",
+        "company": "Design Prog IT",
+        "period": "2022 - 2023",
+        "description": "Developed responsive web applications and contributed to team projects"
+      }
+    ]
+  },
+  "projects": {
+    "title": "Featured Projects",
+    "viewProject": "View Project",
+    "projects": [
+      {
+        "id": 1,
+        "name": "SIgap",
+        "description": "Management system built with React, Node.js, Express, and PostgreSQL. Helps organizations manage their operations efficiently.",
+        "tech": ["React", "Node.js", "Express", "PostgreSQL"],
+        "link": "https://frontend-sigap.vercel.app/login"
+      },
+      {
+        "id": 2,
+        "name": "E-Learning IT Hub",
+        "description": "Complete e-learning platform for IT courses. Users can enroll, learn, and track progress with interactive content.",
+        "tech": ["React", "Node.js", "PostgreSQL"],
+        "link": "https://e-learning-it-hub.vercel.app/"
+      },
+      {
+        "id": 3,
+        "name": "Quiz Vue.js",
+        "description": "Interactive quiz application built with Vue.js. Features real-time scoring and detailed result analysis.",
+        "tech": ["Vue.js", "JavaScript"],
+        "link": "https://quizz-vue-js-3.vercel.app/"
+      },
+      {
+        "id": 4,
+        "name": "RestoCommande",
+        "description": "Restaurant ordering system with admin panel. Real-time order management and inventory tracking.",
+        "tech": ["React", "Node.js", "Express", "PostgreSQL"],
+        "link": "https://github.com/Maroon1306/ProjetREstoCommande"
+      },
+      {
+        "id": 5,
+        "name": "Gestion de courrier MEF",
+        "description": "Mail management system for organizational communication. Streamlines internal mail workflows.",
+        "tech": ["React", "Node.js", "PostgreSQL"],
+        "link": "https://github.com/Maroon1306/Projet-Finance"
+      },
+      {
+        "id": 6,
+        "name": "Capston Shopify App",
+        "description": "Advanced Shopify app for merchants. Helps automate and optimize store operations.",
+        "tech": ["React", "Node.js", "Shopify", "PostgreSQL"],
+        "link": "https://apps.shopify.com/capstonai"
+      }
+    ]
+  },
+  "services": {
+    "title": "Services",
+    "description": "What I can help you with",
+    "services": [
+      {
+        "icon": "Code",
+        "title": "Web Development",
+        "description": "Full stack web development using React, Node.js, and modern technologies"
+      },
+      {
+        "icon": "Smartphone",
+        "title": "Responsive Design",
+        "description": "Beautiful, responsive interfaces that work seamlessly on all devices"
+      },
+      {
+        "icon": "Database",
+        "title": "Database Design",
+        "description": "Scalable database architecture with PostgreSQL and MySQL"
+      },
+      {
+        "icon": "Zap",
+        "title": "API Development",
+        "description": "RESTful APIs and backend services that power modern applications"
+      },
+      {
+        "icon": "Palette",
+        "title": "UI/UX Design",
+        "description": "User-centered design that creates engaging digital experiences"
+      },
+      {
+        "icon": "Settings",
+        "title": "App Maintenance",
+        "description": "Ongoing support, updates, and optimization for your applications"
+      }
+    ]
+  },
+  "testimonials": {
+    "title": "What Clients Say",
+    "testimonials": [
+      {
+        "text": "Michaël is an exceptional developer who delivers high-quality code and excellent results. Highly recommended!",
+        "author": "Client A",
+        "role": "CEO"
+      },
+      {
+        "text": "Great attention to detail and very responsive to feedback. Delivered the project on time and exceeded expectations.",
+        "author": "Client B",
+        "role": "Project Manager"
+      },
+      {
+        "text": "Professional, skilled, and easy to work with. Would definitely hire again for future projects.",
+        "author": "Client C",
+        "role": "Business Owner"
+      }
+    ]
+  },
+  "contact": {
+    "title": "Get In Touch",
+    "description": "Have a project in mind? Let's discuss how I can help you build something amazing.",
+    "form": {
+      "name": "Your Name",
+      "email": "Your Email",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send Message",
+      "sending": "Sending...",
+      "success": "Message sent successfully!",
+      "error": "Failed to send message. Please try again."
+    },
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "location": "Location"
+    }
+  },
+  "footer": {
+    "copyright": "All rights reserved",
+    "followMe": "Follow Me",
+    "backToTop": "Back to Top"
+  }
+}
