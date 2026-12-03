@@ -4,22 +4,38 @@
  * Running the relay server-side removes every browser-origin problem (CORS,
  * Referer checks, per-domain activation) that third-party form services impose.
  *
- * Configure ONE of these environment variables in the Vercel project settings:
+ * Delivery works out of the box through Web3Forms, using the access key below.
+ * Two optional environment variables change that, set in the Vercel project
+ * settings:
  *
- *   RESEND_API_KEY   a Resend API key (resend.com, free tier).
- *                    Optionally RESEND_FROM to override the sender address;
- *                    the default works without verifying a domain.
+ *   WEB3FORMS_KEY    overrides DEFAULT_WEB3FORMS_KEY. Use it to rotate the key
+ *                    without a code change.
  *
- *   WEB3FORMS_KEY    a Web3Forms access key (web3forms.com, emailed instantly,
- *                    no account needed).
+ *   RESEND_API_KEY   a Resend API key (resend.com). When present, Resend is
+ *                    tried FIRST and Web3Forms becomes the automatic fallback.
+ *                    RESEND_FROM optionally overrides the sender address; the
+ *                    default needs no domain verification.
  *
- * With neither set the function answers 503 / code "not_configured" so the
- * front-end can fall back and still show the direct contact channels.
+ * If every provider fails the function answers 502 / code "relay_failed", and
+ * the front-end falls back to the direct WhatsApp and mailto channels.
  */
 
 const TO = 'kaelmic13@gmail.com'
 const DEFAULT_FROM = 'Portfolio <onboarding@resend.dev>'
 const MAX = { name: 120, email: 160, subject: 200, message: 6000 }
+
+/**
+ * Web3Forms access key. Public by design: Web3Forms' own integration snippet
+ * puts this value in the browser bundle, so it is readable by anyone visiting
+ * the deployed site. It only authorises posting to this one form, whose
+ * destination address is fixed at web3forms.com and cannot be changed with the
+ * key alone.
+ *
+ * Setting WEB3FORMS_KEY in the Vercel environment overrides this default, which
+ * is how to rotate the key without touching the code.
+ */
+const DEFAULT_WEB3FORMS_KEY = 'a6756679-0474-4448-96aa-62e81dd2b93d'
+const web3formsKey = () => process.env.WEB3FORMS_KEY || DEFAULT_WEB3FORMS_KEY
 
 const clean = (value, limit) =>
   typeof value === 'string' ? value.trim().slice(0, limit) : ''
@@ -81,7 +97,7 @@ async function sendWithWeb3Forms(payload) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
-      access_key: process.env.WEB3FORMS_KEY,
+      access_key: web3formsKey(),
       subject: `Portfolio — ${payload.subject}`,
       from_name: payload.name,
       replyto: payload.email,
@@ -126,7 +142,7 @@ export default async function handler(req, res) {
 
   const providers = []
   if (process.env.RESEND_API_KEY) providers.push(sendWithResend)
-  if (process.env.WEB3FORMS_KEY) providers.push(sendWithWeb3Forms)
+  if (web3formsKey()) providers.push(sendWithWeb3Forms)
 
   if (!providers.length) {
     return res.status(503).json({ ok: false, code: 'not_configured' })

@@ -8,9 +8,9 @@ import { profile } from '../data/site'
  *
  * 2. `/api/contact` — our own Vercel serverless function (see api/contact.js).
  *    This is the real path: the email is sent server-side, so there is no CORS,
- *    no Referer check and no per-domain activation. It needs ONE environment
- *    variable in Vercel (RESEND_API_KEY or WEB3FORMS_KEY). Without it the
- *    function answers 503 / "not_configured" and we fall through to step 3.
+ *    no Referer check and no per-domain activation. It relays through Web3Forms
+ *    by default and needs no configuration; if it ever answers 503
+ *    "not_configured" we fall through to step 3.
  *
  * 3. FormSubmit — legacy fallback, kept so behaviour never regresses. Its
  *    activation is bound to the sending DOMAIN: a form activated from

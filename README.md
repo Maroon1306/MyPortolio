@@ -36,32 +36,42 @@ projet** : [`api/contact.js`](api/contact.js). L'email est envoyé côté serveu
 donc aucun contrôle de CORS, de `Referer` ou d'activation par domaine ne peut
 bloquer la livraison.
 
-### Activer la livraison : une seule variable d'environnement
+### Livraison
 
-Dans **Vercel → Settings → Environment Variables**, ajouter l'une des deux :
+La livraison est **active sans configuration** : le relais passe par
+[Web3Forms](https://web3forms.com) vers `kaelmic13@gmail.com`, avec la clé
+d'accès inscrite dans `api/contact.js` (`DEFAULT_WEB3FORMS_KEY`).
 
-| Variable | Service | Mise en place |
-| --- | --- | --- |
-| `RESEND_API_KEY` | [Resend](https://resend.com) | Créer un compte, générer une clé API. L'expéditeur par défaut `onboarding@resend.dev` fonctionne sans vérifier de domaine. Optionnel : `RESEND_FROM` pour un expéditeur personnalisé. |
-| `WEB3FORMS_KEY` | [Web3Forms](https://web3forms.com) | Saisir `kaelmic13@gmail.com` sur la page d'accueil : la clé d'accès arrive par email immédiatement, sans créer de compte. |
+Cette clé est **publique par nature** : l'intégration officielle de Web3Forms la
+place dans le bundle du navigateur, donc elle est de toute façon lisible par
+n'importe quel visiteur du site déployé. Elle n'autorise qu'une chose — poster
+vers ce formulaire précis, dont l'adresse de destination est fixée côté
+Web3Forms et ne peut pas être modifiée avec la clé seule.
 
-Après l'ajout, **redéployer** (Vercel → Deployments → Redeploy) pour que la
-fonction voie la variable.
+### Variables d'environnement optionnelles
 
-Si les deux sont définies, Resend est essayé en premier et Web3Forms sert de
-secours automatique.
+Dans **Vercel → Settings → Environment Variables** :
 
-### Comportement sans clé
+| Variable | Effet |
+| --- | --- |
+| `WEB3FORMS_KEY` | Remplace la clé par défaut. C'est la façon de **changer de clé sans toucher au code**, par exemple si l'actuelle reçoit du spam. |
+| `RESEND_API_KEY` | Active [Resend](https://resend.com), **essayé en premier**, Web3Forms devenant le secours automatique. Journal de livraison et 3 000 emails/mois gratuits. |
+| `RESEND_FROM` | Expéditeur personnalisé pour Resend. Par défaut `onboarding@resend.dev`, qui ne demande aucune vérification de domaine. |
 
-Sans aucune des deux variables, `/api/contact` répond `503` avec
-`{ "code": "not_configured" }`. Le front-end bascule alors sur FormSubmit, puis,
-si celui-ci échoue aussi, affiche un panneau d'erreur avec les liens WhatsApp et
-`mailto:` — qui fonctionnent toujours.
+Après tout ajout ou modification, **redéployer** (Vercel → Deployments →
+Redeploy) : une fonction serverless ne lit ses variables qu'au déploiement.
+
+### Si la livraison échoue
+
+Le relais répond `502` avec `{ "code": "relay_failed" }`. Le front-end bascule
+alors sur FormSubmit, puis, si celui-ci échoue aussi, affiche un panneau
+d'erreur avec les liens WhatsApp et `mailto:` — qui fonctionnent toujours. Le
+formulaire n'affiche **jamais** un succès qui n'a pas eu lieu.
 
 > **Note sur FormSubmit :** son activation est liée au **domaine émetteur**. Un
-> formulaire activé depuis `localhost` n'est pas activé pour
-> `*.vercel.app`, ce qui explique pourquoi l'envoi fonctionnait en local mais
-> pas en production. C'est la raison du passage à une fonction serverless.
+> formulaire activé depuis `localhost` n'est pas activé pour `*.vercel.app`, ce
+> qui explique pourquoi l'envoi fonctionnait en local mais pas en production.
+> C'est la raison du passage à une fonction serverless.
 
 ### Anti-spam
 
