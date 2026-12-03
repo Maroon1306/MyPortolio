@@ -33,9 +33,18 @@ aucun composant n'a besoin d'être touché.
 Les messages partent vers `kaelmic13@gmail.com` via [FormSubmit](https://formsubmit.co),
 sans backend à héberger.
 
-**À faire une seule fois :** envoyer un premier message depuis le formulaire en
-ligne. FormSubmit répond par un email de confirmation à `kaelmic13@gmail.com` ;
-une fois le lien cliqué, tous les messages suivants arrivent directement.
+**À faire une seule fois — sinon aucun message n'est livré :** FormSubmit envoie
+un email « Activate Form » à `kaelmic13@gmail.com` dès la première soumission.
+Tant que ce lien n'est pas cliqué, l'API répond `success: "false"` et le message
+est jeté. Le formulaire détecte ce cas et affiche « Formulaire en attente
+d'activation » avec les liens WhatsApp et email en secours.
+
+Si l'email d'activation n'arrive pas, regarder dans **Spam** et dans l'onglet
+**Promotions** de Gmail : il vient de `no-reply@formsubmit.co`.
+
+Une fois activé, FormSubmit fournit aussi un endpoint à jeton aléatoire
+(`https://formsubmit.co/ajax/<token>`). Le mettre dans `VITE_CONTACT_ENDPOINT`
+évite d'exposer l'adresse email dans le bundle JavaScript.
 
 Pour changer de service (Formspree, fonction serverless, ...), définir la variable
 d'environnement `VITE_CONTACT_ENDPOINT` dans les réglages du projet Vercel. Aucune

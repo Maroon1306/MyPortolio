@@ -16,7 +16,7 @@ const EMPTY = { name: '', email: '', subject: '', message: '' }
 export default function Contact() {
   const { lang, t } = useApp()
   const [form, setForm] = useState(EMPTY)
-  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [status, setStatus] = useState('idle') // idle | sending | sent | activation | error
   const [copied, setCopied] = useState(false)
 
   const waText =
@@ -36,8 +36,8 @@ export default function Contact() {
       await sendContactMessage(form, lang)
       setStatus('sent')
       setForm(EMPTY)
-    } catch {
-      setStatus('error')
+    } catch (error) {
+      setStatus(error?.reason === 'activation' ? 'activation' : 'error')
     }
   }
 
@@ -236,19 +236,66 @@ export default function Contact() {
                       {t.contact.success}
                     </motion.p>
                   )}
+                  {status === 'activation' && (
+                    <motion.div
+                      key="activation"
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="rounded-xl border border-line bg-elevated px-4 py-4 text-sm text-muted"
+                    >
+                      <p className="flex items-center gap-2 font-medium text-fg">
+                        <Clock size={14} strokeWidth={2} className="shrink-0 text-accent" />
+                        {t.contact.activationTitle}
+                      </p>
+                      <p className="mt-2 leading-relaxed">{t.contact.activationBody}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <a
+                          href={whatsappLink(waText)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="chip border-accent/40 text-accent"
+                        >
+                          <MessageCircle size={11} strokeWidth={2} />
+                          WhatsApp
+                        </a>
+                        <a href={mailtoFallback(form)} className="chip border-accent/40 text-accent">
+                          <Mail size={11} strokeWidth={2} />
+                          {profile.email}
+                        </a>
+                      </div>
+                    </motion.div>
+                  )}
                   {status === 'error' && (
-                    <motion.p
+                    <motion.div
                       key="error"
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="rounded-xl border border-line bg-elevated px-4 py-3 text-sm text-muted"
+                      className="rounded-xl border border-line bg-elevated px-4 py-4 text-sm text-muted"
                     >
-                      {t.contact.error}{' '}
-                      <a href={mailtoFallback(form)} className="link-underline text-accent">
-                        {profile.email}
-                      </a>
-                    </motion.p>
+                      <p>
+                        {t.contact.error}{' '}
+                        <a href={`mailto:${profile.email}`} className="link-underline text-accent">
+                          {profile.email}
+                        </a>
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <a href={mailtoFallback(form)} className="chip border-accent/40 text-accent">
+                          <Mail size={11} strokeWidth={2} />
+                          {t.contact.errorMailto}
+                        </a>
+                        <a
+                          href={whatsappLink(waText)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="chip border-accent/40 text-accent"
+                        >
+                          <MessageCircle size={11} strokeWidth={2} />
+                          WhatsApp
+                        </a>
+                      </div>
+                    </motion.div>
                   )}
                 </AnimatePresence>
 
