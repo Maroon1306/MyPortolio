@@ -11,7 +11,7 @@ import Reveal from './ui/Reveal'
 import Spotlight from './ui/Spotlight'
 import Magnetic from './ui/Magnetic'
 
-const EMPTY = { name: '', email: '', subject: '', message: '' }
+const EMPTY = { name: '', email: '', subject: '', message: '', website: '' }
 
 export default function Contact() {
   const { lang, t } = useApp()
@@ -209,6 +209,22 @@ export default function Contact() {
                     className="field"
                   />
                 </label>
+
+                {/* Honeypot: invisible to people, irresistible to bots. A filled
+                    value makes api/contact.js drop the submission silently. */}
+                <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+                  <label>
+                    Website
+                    <input
+                      type="text"
+                      name="website"
+                      value={form.website}
+                      onChange={handleChange}
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
+                </div>
 
                 <label className="block">
                   <span className="sr-only">{t.contact.message}</span>

@@ -20,6 +20,7 @@ src/
   context/       thème (clair / sombre) et langue (FR / EN)
   components/    sections de la page et composants d'animation réutilisables
   lib/           envoi du formulaire de contact
+api/             fonctions serverless Vercel (relais email du formulaire)
 cv/              générateur du CV PDF (HTML + CSS imprimés avec Chrome headless)
 public/          portrait, icônes et les deux CV PDF téléchargeables
 ```
@@ -30,25 +31,55 @@ aucun composant n'a besoin d'être touché.
 
 ## Formulaire de contact
 
-Les messages partent vers `kaelmic13@gmail.com` via [FormSubmit](https://formsubmit.co),
-sans backend à héberger.
+Les messages partent vers `kaelmic13@gmail.com` via une **fonction serverless du
+projet** : [`api/contact.js`](api/contact.js). L'email est envoyé côté serveur,
+donc aucun contrôle de CORS, de `Referer` ou d'activation par domaine ne peut
+bloquer la livraison.
 
-**À faire une seule fois — sinon aucun message n'est livré :** FormSubmit envoie
-un email « Activate Form » à `kaelmic13@gmail.com` dès la première soumission.
-Tant que ce lien n'est pas cliqué, l'API répond `success: "false"` et le message
-est jeté. Le formulaire détecte ce cas et affiche « Formulaire en attente
-d'activation » avec les liens WhatsApp et email en secours.
+### Activer la livraison : une seule variable d'environnement
 
-Si l'email d'activation n'arrive pas, regarder dans **Spam** et dans l'onglet
-**Promotions** de Gmail : il vient de `no-reply@formsubmit.co`.
+Dans **Vercel → Settings → Environment Variables**, ajouter l'une des deux :
 
-Une fois activé, FormSubmit fournit aussi un endpoint à jeton aléatoire
-(`https://formsubmit.co/ajax/<token>`). Le mettre dans `VITE_CONTACT_ENDPOINT`
-évite d'exposer l'adresse email dans le bundle JavaScript.
+| Variable | Service | Mise en place |
+| --- | --- | --- |
+| `RESEND_API_KEY` | [Resend](https://resend.com) | Créer un compte, générer une clé API. L'expéditeur par défaut `onboarding@resend.dev` fonctionne sans vérifier de domaine. Optionnel : `RESEND_FROM` pour un expéditeur personnalisé. |
+| `WEB3FORMS_KEY` | [Web3Forms](https://web3forms.com) | Saisir `kaelmic13@gmail.com` sur la page d'accueil : la clé d'accès arrive par email immédiatement, sans créer de compte. |
 
-Pour changer de service (Formspree, fonction serverless, ...), définir la variable
-d'environnement `VITE_CONTACT_ENDPOINT` dans les réglages du projet Vercel. Aucune
-modification de code n'est nécessaire.
+Après l'ajout, **redéployer** (Vercel → Deployments → Redeploy) pour que la
+fonction voie la variable.
+
+Si les deux sont définies, Resend est essayé en premier et Web3Forms sert de
+secours automatique.
+
+### Comportement sans clé
+
+Sans aucune des deux variables, `/api/contact` répond `503` avec
+`{ "code": "not_configured" }`. Le front-end bascule alors sur FormSubmit, puis,
+si celui-ci échoue aussi, affiche un panneau d'erreur avec les liens WhatsApp et
+`mailto:` — qui fonctionnent toujours.
+
+> **Note sur FormSubmit :** son activation est liée au **domaine émetteur**. Un
+> formulaire activé depuis `localhost` n'est pas activé pour
+> `*.vercel.app`, ce qui explique pourquoi l'envoi fonctionnait en local mais
+> pas en production. C'est la raison du passage à une fonction serverless.
+
+### Anti-spam
+
+Le formulaire contient un champ leurre `website`, invisible pour un humain. Si
+sa valeur arrive remplie, `api/contact.js` répond `200` et jette le message.
+
+### Changer complètement de service
+
+Définir `VITE_CONTACT_ENDPOINT` dans Vercel : le front-end poste alors
+uniquement vers cette URL et ignore la fonction serverless.
+
+### Tester en local
+
+`vite dev` ne sert pas le dossier `api/`. Pour exécuter la fonction en local :
+
+```bash
+npx vercel dev
+```
 
 ## CV téléchargeable
 
