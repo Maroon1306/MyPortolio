@@ -31,65 +31,67 @@ aucun composant n'a besoin d'être touché.
 
 ## Formulaire de contact
 
-Les messages partent vers `kaelmic13@gmail.com` via une **fonction serverless du
-projet** : [`api/contact.js`](api/contact.js). L'email est envoyé côté serveur,
-donc aucun contrôle de CORS, de `Referer` ou d'activation par domaine ne peut
-bloquer la livraison.
+Les messages partent vers `kaelmic13@gmail.com`. Deux chemins, essayés dans cet
+ordre par [`src/lib/contact.js`](src/lib/contact.js).
 
-### Livraison
+### 1. Web3Forms, appelé depuis le navigateur — actif, sans configuration
 
-La livraison est **active sans configuration** : le relais passe par
-[Web3Forms](https://web3forms.com) vers `kaelmic13@gmail.com`, avec la clé
-d'accès inscrite dans `api/contact.js` (`DEFAULT_WEB3FORMS_KEY`).
+C'est le chemin qui fonctionne aujourd'hui. La clé d'accès est dans
+`src/lib/contact.js` et **doit** être dans le bundle : Web3Forms refuse tout
+appel venant d'un serveur sur le plan gratuit —
 
-Cette clé est **publique par nature** : l'intégration officielle de Web3Forms la
-place dans le bundle du navigateur, donc elle est de toute façon lisible par
-n'importe quel visiteur du site déployé. Elle n'autorise qu'une chose — poster
-vers ce formulaire précis, dont l'adresse de destination est fixée côté
-Web3Forms et ne peut pas être modifiée avec la clé seule.
+```
+403  This method is not allowed. Use our API in client side or contact
+     support with server IP address (Pro plan is required)
+```
 
-### Variables d'environnement optionnelles
+Cette clé est donc **publique par nature**, comme dans l'intégration officielle
+de Web3Forms. Elle n'autorise qu'une chose : poster vers ce formulaire, dont
+l'adresse de destination est fixée côté Web3Forms. Pour en changer sans toucher
+au code, définir `VITE_WEB3FORMS_KEY` dans Vercel puis redéployer.
 
-Dans **Vercel → Settings → Environment Variables** :
+Contrairement à FormSubmit, Web3Forms **n'exige aucune activation par domaine** :
+la même clé marche depuis `localhost` et depuis le site déployé.
+
+> **Pourquoi FormSubmit a été retiré :** son activation est liée au **domaine
+> émetteur**. Un formulaire activé depuis `localhost` ne l'est pas pour
+> `*.vercel.app`. L'envoi semblait donc fonctionner en développement et
+> échouait silencieusement en production.
+
+### 2. `/api/contact` avec Resend — optionnel, prioritaire si activé
+
+[`api/contact.js`](api/contact.js) est une fonction serverless Vercel qui envoie
+l'email **côté serveur**. Elle est préférable car l'identifiant ne passe jamais
+par le navigateur, mais elle ne s'active qu'avec une clé :
 
 | Variable | Effet |
 | --- | --- |
-| `WEB3FORMS_KEY` | Remplace la clé par défaut. C'est la façon de **changer de clé sans toucher au code**, par exemple si l'actuelle reçoit du spam. |
-| `RESEND_API_KEY` | Active [Resend](https://resend.com), **essayé en premier**, Web3Forms devenant le secours automatique. Journal de livraison et 3 000 emails/mois gratuits. |
-| `RESEND_FROM` | Expéditeur personnalisé pour Resend. Par défaut `onboarding@resend.dev`, qui ne demande aucune vérification de domaine. |
+| `RESEND_API_KEY` | Active [Resend](https://resend.com) : 3 000 emails/mois gratuits, journal de livraison. L'expéditeur par défaut `onboarding@resend.dev` ne demande aucune vérification de domaine. |
+| `RESEND_FROM` | Expéditeur personnalisé. |
 
-Après tout ajout ou modification, **redéployer** (Vercel → Deployments →
-Redeploy) : une fonction serverless ne lit ses variables qu'au déploiement.
+Sans cette clé la fonction répond `503 { "code": "not_configured" }` et le
+front-end bascule aussitôt sur Web3Forms. Après tout ajout de variable,
+**redéployer** : une fonction serverless ne lit ses variables qu'au déploiement.
 
-### Si la livraison échoue
+Web3Forms n'a volontairement **pas** d'implémentation serveur dans cette
+fonction, pour la raison donnée plus haut.
 
-Le relais répond `502` avec `{ "code": "relay_failed" }`. Le front-end bascule
-alors sur FormSubmit, puis, si celui-ci échoue aussi, affiche un panneau
-d'erreur avec les liens WhatsApp et `mailto:` — qui fonctionnent toujours. Le
-formulaire n'affiche **jamais** un succès qui n'a pas eu lieu.
+### Si les deux chemins échouent
 
-> **Note sur FormSubmit :** son activation est liée au **domaine émetteur**. Un
-> formulaire activé depuis `localhost` n'est pas activé pour `*.vercel.app`, ce
-> qui explique pourquoi l'envoi fonctionnait en local mais pas en production.
-> C'est la raison du passage à une fonction serverless.
+Le formulaire affiche un panneau d'erreur avec les liens WhatsApp et `mailto:`,
+qui fonctionnent toujours. Il n'affiche **jamais** un succès qui n'a pas eu lieu.
 
 ### Anti-spam
 
-Le formulaire contient un champ leurre `website`, invisible pour un humain. Si
-sa valeur arrive remplie, `api/contact.js` répond `200` et jette le message.
-
-### Changer complètement de service
-
-Définir `VITE_CONTACT_ENDPOINT` dans Vercel : le front-end poste alors
-uniquement vers cette URL et ignore la fonction serverless.
+Le formulaire contient un champ leurre `website`, invisible pour un humain.
+Rempli, le message est jeté : côté client dans `sendContactMessage`, et côté
+serveur dans `api/contact.js`.
 
 ### Tester en local
 
-`vite dev` ne sert pas le dossier `api/`. Pour exécuter la fonction en local :
-
-```bash
-npx vercel dev
-```
+`vite dev` ne sert pas le dossier `api/`, donc le chemin 1 est utilisé — ce qui
+correspond au comportement de production tant que `RESEND_API_KEY` est absente.
+Pour exécuter la fonction serverless en local : `npx vercel dev`.
 
 ## CV téléchargeable
 

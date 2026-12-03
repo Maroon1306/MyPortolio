@@ -1,36 +1,49 @@
 import { profile } from '../data/site'
 
 /**
- * Contact form transport, in order of preference.
+ * Contact form transport.
  *
- * 1. `VITE_CONTACT_ENDPOINT` — an explicit override. If this env var is set in
- *    the Vercel project settings, it is the only endpoint used.
+ * Two paths, tried in order.
  *
- * 2. `/api/contact` — our own Vercel serverless function (see api/contact.js).
- *    This is the real path: the email is sent server-side, so there is no CORS,
- *    no Referer check and no per-domain activation. It relays through Web3Forms
- *    by default and needs no configuration; if it ever answers 503
- *    "not_configured" we fall through to step 3.
+ * 1. `/api/contact` — our own Vercel serverless function (see api/contact.js).
+ *    Sends through Resend, server-side. Preferred when available because the
+ *    credential never reaches the browser. It answers 503 "not_configured"
+ *    when RESEND_API_KEY is not set in Vercel, and we fall through.
  *
- * 3. FormSubmit — legacy fallback, kept so behaviour never regresses. Its
- *    activation is bound to the sending DOMAIN: a form activated from
- *    localhost is NOT activated for the vercel.app host, which is why
- *    production used to fail while local development worked.
+ * 2. Web3Forms, called FROM THE BROWSER. This is the path that works today and
+ *    needs no configuration.
  *
- * If every transport fails the UI falls back to WhatsApp and `mailtoFallback`,
- * which always work.
+ *    The call has to happen client-side: Web3Forms answers
+ *      403 "This method is not allowed. Use our API in client side or contact
+ *           support with server IP address (Pro plan is required)"
+ *    to any request coming from a server, so it cannot be relayed through
+ *    api/contact.js on the free plan.
+ *
+ *    Unlike FormSubmit, Web3Forms needs no per-domain activation: the same key
+ *    works from localhost and from the deployed site. FormSubmit was removed
+ *    from this chain because its activation is bound to the sending domain,
+ *    which silently broke delivery in production while local development
+ *    appeared to work.
+ *
+ * The access key below is public by design — Web3Forms' own integration snippet
+ * puts it in the browser bundle. It only authorises posting to this one form,
+ * whose destination address is fixed at web3forms.com. Override it with
+ * `VITE_WEB3FORMS_KEY` in Vercel to rotate it without touching the code.
+ *
+ * If both paths fail, the UI falls back to WhatsApp and `mailtoFallback`.
  */
 const RELAY_ENDPOINT = '/api/contact'
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${profile.email}`
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit'
 
-export const CONTACT_ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || RELAY_ENDPOINT
+export const WEB3FORMS_KEY =
+  import.meta.env.VITE_WEB3FORMS_KEY || 'a6756679-0474-4448-96aa-62e81dd2b93d'
 
 /** Thrown when the transport worked but the message was not delivered. */
 export class ContactError extends Error {
   constructor(reason, detail) {
     super(detail || reason)
     this.name = 'ContactError'
-    this.reason = reason // 'activation' | 'rejected' | 'network'
+    this.reason = reason // 'rejected' | 'network'
     this.detail = detail
   }
 }
@@ -47,7 +60,6 @@ async function trySelfHostedRelay(payload) {
         email: payload.email,
         subject: payload.subject,
         message: payload.message,
-        website: payload.website || '',
       }),
     })
   } catch {
@@ -60,52 +72,61 @@ async function trySelfHostedRelay(payload) {
   const data = await response.json().catch(() => ({}))
 
   if (response.ok && data.ok) return data
-  if (data.code === 'not_configured') return null // no provider key set in Vercel
   if (data.code === 'invalid') throw new ContactError('rejected', 'invalid payload')
 
-  return null // relay_failed or unexpected: let the fallback try
+  return null // not_configured or relay_failed: let Web3Forms try
 }
 
-/** POST to FormSubmit, or to an explicit VITE_CONTACT_ENDPOINT override. */
-async function postToFormSubmit(endpoint, payload, lang) {
+/** POST to Web3Forms from the browser, the only usage its free plan allows. */
+async function sendViaWeb3Forms(payload, lang) {
   let response
   try {
-    response = await fetch(endpoint, {
+    response = await fetch(WEB3FORMS_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: `Portfolio — ${payload.subject}`,
+        from_name: payload.name,
+        replyto: payload.email,
         name: payload.name,
         email: payload.email,
-        subject: payload.subject,
         message: payload.message,
-        _subject: `Portfolio — ${payload.subject}`,
-        _template: 'table',
-        _captcha: 'false',
-        _language: lang,
+        botcheck: '',
+        language: lang,
       }),
     })
   } catch (error) {
     throw new ContactError('network', error?.message)
   }
 
-  if (!response.ok) throw new ContactError('network', `HTTP ${response.status}`)
-
   const data = await response.json().catch(() => ({}))
-  if (data.success === true || data.success === 'true') return data
+  if (response.ok && (data.success === true || data.success === 'true')) return data
 
-  const message = String(data.message || '')
-  if (/activat/i.test(message)) throw new ContactError('activation', message)
-  throw new ContactError('rejected', message)
+  throw new ContactError('rejected', String(data.message || `HTTP ${response.status}`))
 }
 
 export async function sendContactMessage(payload, lang = 'fr') {
+  // Honeypot: a filled `website` means a bot. Report success, send nothing.
+  if (payload.website) return { ok: true, via: 'honeypot' }
+
   const override = import.meta.env.VITE_CONTACT_ENDPOINT
-  if (override) return postToFormSubmit(override, payload, lang)
+  if (override) {
+    const response = await fetch(override, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch((error) => {
+      throw new ContactError('network', error?.message)
+    })
+    if (!response.ok) throw new ContactError('network', `HTTP ${response.status}`)
+    return response.json().catch(() => ({ ok: true }))
+  }
 
   const relayed = await trySelfHostedRelay(payload)
   if (relayed) return relayed
 
-  return postToFormSubmit(FORMSUBMIT_ENDPOINT, payload, lang)
+  return sendViaWeb3Forms(payload, lang)
 }
 
 export const mailtoFallback = (payload) =>

@@ -97,9 +97,6 @@ export const ui = {
       success: 'Message envoyé. Je vous réponds très vite.',
       error: "L'envoi a échoué. Écrivez-moi directement à",
       errorMailto: 'Ouvrir mon logiciel de messagerie',
-      activationTitle: 'Formulaire en attente d’activation',
-      activationBody:
-        "Le service de relais vient d’envoyer un email « Activate Form » à l’adresse du site. Tant que ce lien n’est pas cliqué, les messages ne partent pas. En attendant, écrivez-moi directement :",
       required: 'Champ requis',
       whatsappCta: 'Discuter sur WhatsApp',
       emailCta: 'Envoyer un email',
@@ -216,9 +213,6 @@ export const ui = {
       success: 'Message sent. I will get back to you shortly.',
       error: 'Sending failed. Write to me directly at',
       errorMailto: 'Open my mail app',
-      activationTitle: 'Form pending activation',
-      activationBody:
-        'The relay service has just sent an "Activate Form" email to the site address. Until that link is clicked, messages are not delivered. In the meantime, reach me directly:',
       required: 'Required field',
       whatsappCta: 'Chat on WhatsApp',
       emailCta: 'Send an email',
