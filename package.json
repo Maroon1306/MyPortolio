@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "cv": "node cv/build-cv.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

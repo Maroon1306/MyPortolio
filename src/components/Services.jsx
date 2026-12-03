@@ -1,34 +1,62 @@
-import { motion } from 'framer-motion'
-import { Code, Smartphone, Database, Zap, Palette, Settings } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import { useApp } from '../context/AppContext'
+import { services } from '../data/expertise'
+import SectionHeading from './ui/SectionHeading'
+import { RevealGroup, RevealItem } from './ui/Reveal'
+import Reveal from './ui/Reveal'
+import Spotlight from './ui/Spotlight'
+import Magnetic from './ui/Magnetic'
 
-export default function Services({ lang = 'en' }) {
-  const services = [
-    { icon: Code, title: 'Web Development', desc: 'Full stack web development' },
-    { icon: Smartphone, title: 'Responsive Design', desc: 'Beautiful mobile-first interfaces' },
-    { icon: Database, title: 'Database Design', desc: 'Scalable database architecture' },
-    { icon: Zap, title: 'API Development', desc: 'RESTful APIs and services' },
-    { icon: Palette, title: 'UI/UX Design', desc: 'User-centered design' },
-    { icon: Settings, title: 'App Maintenance', desc: 'Ongoing support and updates' }
-  ]
+export default function Services() {
+  const { lang, t } = useApp()
 
   return (
-    <section id="services" className="py-20 px-4">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-4xl font-bold text-center mb-16">Services</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {services.map((service, i) => {
-            const Icon = service.icon
-            return (
-              <motion.div key={i} whileHover={{ y: -10 }} className="bg-primary/10 p-8 rounded-xl space-y-4 group">
-                <div className="inline-block p-3 rounded-lg bg-primary/20 group-hover:bg-primary/30 transition-colors">
-                  <Icon size={32} className="text-primary" />
+    <section id="services" className="relative scroll-mt-20 border-t border-line py-24 sm:py-32">
+      <div className="shell">
+        <SectionHeading
+          num="05"
+          label={t.services.label}
+          title={t.services.title}
+          lead={t.services.lead}
+          align="center"
+        />
+
+        <RevealGroup className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          {services.map(({ id, icon: Icon, ...copy }, index) => (
+            <RevealItem key={id}>
+              <Spotlight className="group relative h-full bg-bg p-6 transition-colors duration-500 hover:bg-surface sm:p-7">
+                <div className="flex items-start justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-elevated text-accent transition-all duration-500 group-hover:-translate-y-1 group-hover:border-accent/50">
+                    <Icon size={19} strokeWidth={1.75} />
+                  </span>
+                  <span className="font-mono text-[10px] text-muted/60">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                 </div>
-                <h3 className="text-2xl font-bold">{service.title}</h3>
-                <p className="text-gray-600 dark:text-gray-400">{service.desc}</p>
-              </motion.div>
-            )
-          })}
-        </div>
+
+                <h3 className="mt-6 font-display text-lg font-semibold leading-snug tracking-tight transition-colors duration-300 group-hover:text-accent">
+                  {copy[lang].title}
+                </h3>
+                <p className="mt-2.5 text-pretty text-sm leading-relaxed text-muted">
+                  {copy[lang].desc}
+                </p>
+              </Spotlight>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+
+        <Reveal delay={0.1} className="mt-12 flex justify-center">
+          <Magnetic strength={0.24}>
+            <a href="#contact" className="btn-solid group">
+              {t.services.cta}
+              <ArrowUpRight
+                size={17}
+                strokeWidth={2}
+                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </Magnetic>
+        </Reveal>
       </div>
     </section>
   )

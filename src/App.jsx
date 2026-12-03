@@ -1,62 +1,58 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { AppProvider } from './context/AppContext'
+import Preloader from './components/Preloader'
+import Cursor from './components/Cursor'
+import ScrollProgress from './components/ScrollProgress'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import TechBand from './components/TechBand'
 import About from './components/About'
-import Skills from './components/Skills'
-import Experience from './components/Experience'
+import Expertise from './components/Expertise'
 import Projects from './components/Projects'
+import Career from './components/Career'
 import Services from './components/Services'
-import Statistics from './components/Testimonials'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import FloatingActions from './components/FloatingActions'
 
-function App() {
-  const [theme, setTheme] = useState('light')
-  const [lang, setLang] = useState('en')
+export default function App() {
+  const [ready, setReady] = useState(false)
+
+  /* The preloader locks scrolling, so a deep link such as /#work never lands.
+     Replay it once the intro is out of the way. */
+  const handleReady = useCallback(() => setReady(true), [])
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'light'
-    const savedLang = localStorage.getItem('language') || 'en'
-    setTheme(savedTheme)
-    setLang(savedLang)
-    
-    const htmlEl = document.documentElement
-    htmlEl.setAttribute('data-theme', savedTheme)
-  }, [])
-
-  const toggleTheme = () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light'
-    setTheme(newTheme)
-    localStorage.setItem('theme', newTheme)
-    document.documentElement.setAttribute('data-theme', newTheme)
-  }
-
-  const changeLanguage = (newLang) => {
-    setLang(newLang)
-    localStorage.setItem('language', newLang)
-  }
+    if (!ready) return
+    const id = window.location.hash.slice(1)
+    if (!id) return
+    const target = document.getElementById(id)
+    if (target) {
+      requestAnimationFrame(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }))
+    }
+  }, [ready])
 
   return (
-    <div className={theme === 'dark' ? 'dark' : ''}>
-      <Navbar 
-        theme={theme} 
-        toggleTheme={toggleTheme}
-        currentLang={lang}
-        changeLanguage={changeLanguage}
-      />
-      <main>
-        <Hero lang={lang} theme={theme} />
-        <About lang={lang} theme={theme} />
-        <Skills lang={lang} theme={theme} />
-        <Experience lang={lang} theme={theme} />
-        <Projects lang={lang} theme={theme} />
-        <Services lang={lang} theme={theme} />
-        <Statistics lang={lang} theme={theme} />
-        <Contact lang={lang} theme={theme} />
+    <AppProvider>
+      <div className="grain" aria-hidden="true" />
+      <Preloader onDone={handleReady} />
+      <Cursor />
+      <ScrollProgress />
+      <Navbar />
+
+      <main id="main" className={ready ? '' : 'opacity-0'}>
+        <Hero />
+        <TechBand />
+        <About />
+        <Expertise />
+        <Projects />
+        <Career />
+        <Services />
+        <Contact />
       </main>
-      <Footer lang={lang} theme={theme} />
-    </div>
+
+      <Footer />
+      <FloatingActions />
+    </AppProvider>
   )
 }
-
-export default App

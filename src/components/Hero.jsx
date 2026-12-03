@@ -1,136 +1,261 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Download, MapPin } from 'lucide-react'
+import { useApp } from '../context/AppContext'
+import { profile, socials } from '../data/site'
+import { highlights } from '../data/expertise'
+import Magnetic from './ui/Magnetic'
 
-const translations = {
-  en: {
-    welcome: 'Welcome to my portfolio',
-    name: 'Michaël Fanasina',
-    title: 'Full Stack Developer',
-    subtitle: 'Building modern web applications with React, Node.js, and cutting-edge technologies',
-    cta: 'View My Work',
-    contact: 'Contact Me',
-  },
-  fr: {
-    welcome: 'Bienvenue sur mon portfolio',
-    name: 'Michaël Fanasina',
-    title: 'Développeur Full Stack',
-    subtitle: 'Créer des applications web modernes avec React, Node.js et les dernières technologies',
-    cta: 'Voir Mon Travail',
-    contact: 'Me Contacter',
-  }
+const lineUp = {
+  hidden: { y: '110%' },
+  show: (i = 0) => ({
+    y: 0,
+    transition: { duration: 0.95, delay: 0.35 + i * 0.1, ease: [0.22, 1, 0.36, 1] },
+  }),
 }
 
-export default function Hero({ lang = 'en' }) {
-  const t = translations[lang] || translations.en
+export default function Hero() {
+  const { lang, t } = useApp()
+  const [roleIndex, setRoleIndex] = useState(0)
+  const ref = useRef(null)
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, 90])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 60])
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0])
+
+  useEffect(() => {
+    const timer = setInterval(
+      () => setRoleIndex((i) => (i + 1) % t.hero.roles.length),
+      2800,
+    )
+    return () => clearInterval(timer)
+  }, [t.hero.roles.length])
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 pt-20 px-4">
-      <div className="max-w-6xl mx-auto w-full">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="space-y-8"
-          >
-            <div className="space-y-4">
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="text-accent font-semibold text-lg"
-              >
-                {t.welcome}
-              </motion.p>
+    <section
+      id="home"
+      ref={ref}
+      className="relative flex min-h-[100svh] items-center overflow-hidden pb-14 pt-24 sm:pb-20 sm:pt-28 lg:pt-32"
+    >
+      {/* Background layers */}
+      <div className="pointer-events-none absolute inset-0 grid-bg radial-fade" aria-hidden="true" />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-28 top-10 h-[34rem] w-[34rem] rounded-full bg-accent/15 blur-[140px]"
+        animate={{ scale: [1, 1.12, 1], opacity: [0.55, 0.85, 0.55] }}
+        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 bottom-0 h-[26rem] w-[26rem] rounded-full bg-fg/5 blur-[120px]"
+        animate={{ scale: [1.1, 1, 1.1] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+      />
 
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="text-5xl md:text-7xl font-bold text-primary dark:text-slate-100 leading-tight"
-              >
-                {t.name}
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="text-3xl font-semibold text-secondary dark:text-slate-400"
-              >
-                {t.title}
-              </motion.p>
-
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg"
-              >
-                {t.subtitle}
-              </motion.p>
-            </div>
-
-            {/* CTA Buttons */}
+      <motion.div style={{ opacity: fade }} className="shell relative w-full">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* ------------------------------ Left ------------------------------ */}
+          <motion.div style={{ y: contentY }} className="min-w-0 lg:col-span-7">
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4 pt-4"
+              transition={{ delay: 0.25, duration: 0.6 }}
+              className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/60 py-1.5 pl-2.5 pr-3.5 backdrop-blur sm:pr-4"
             >
-              <motion.a
-                href="#projects"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="inline-flex items-center justify-center px-8 py-4 bg-accent hover:bg-accent-light text-white font-semibold rounded-lg transition-colors shadow-lg"
-              >
-                {t.cta}
-              </motion.a>
-              <motion.a
-                href="#contact"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="inline-flex items-center justify-center px-8 py-4 border-2 border-accent text-accent dark:text-accent-light hover:bg-accent hover:text-white font-semibold rounded-lg transition-colors"
-              >
-                {t.contact}
-              </motion.a>
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+              </span>
+              <span className="font-mono text-[10px] uppercase tracking-wide text-muted sm:text-[11px] sm:tracking-wider">
+                {t.hero.status}
+              </span>
             </motion.div>
 
-            {/* Social Links */}
+            <h1 className="mt-7 font-display text-[clamp(2.75rem,9.2vw,6.6rem)] font-semibold leading-[0.92] tracking-tightest">
+              <span className="block overflow-hidden">
+                <motion.span variants={lineUp} initial="hidden" animate="show" custom={0} className="block">
+                  {profile.firstName}
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden">
+                <motion.span
+                  variants={lineUp}
+                  initial="hidden"
+                  animate="show"
+                  custom={1}
+                  className="block text-accent"
+                >
+                  {profile.lastName}
+                </motion.span>
+              </span>
+            </h1>
+
+            {/* Rotating role */}
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
-              className="flex gap-6 pt-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.85, duration: 0.6 }}
+              className="mt-6 flex h-6 items-center gap-2.5 overflow-hidden sm:h-7 sm:gap-3"
             >
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-primary/10 dark:bg-slate-700 text-primary dark:text-accent-light hover:bg-primary/20 dark:hover:bg-slate-600 transition-colors">
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v 3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              <span className="h-px w-5 shrink-0 bg-accent sm:w-8" aria-hidden="true" />
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={roleIndex}
+                  initial={{ y: 22, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -22, opacity: 0 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-wider text-fg xs:text-[0.7rem] sm:text-[0.82rem] sm:tracking-label"
+                >
+                  {t.hero.roles[roleIndex]}
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.95, duration: 0.7 }}
+              className="mt-6 max-w-xl text-pretty text-[0.94rem] leading-relaxed text-muted sm:mt-7 sm:text-lg"
+            >
+              {t.hero.lead}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.05, duration: 0.7 }}
+              className="mt-9 flex flex-wrap items-center gap-3"
+            >
+              <Magnetic strength={0.22}>
+                <a href="#work" className="btn-solid group">
+                  {t.hero.ctaWork}
+                  <ArrowUpRight
+                    size={17}
+                    strokeWidth={2}
+                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              </Magnetic>
+              <Magnetic strength={0.22}>
+                <a href={profile.cv[lang]} download className="btn-outline group">
+                  <Download size={16} strokeWidth={2} className="transition-transform duration-300 group-hover:translate-y-0.5" />
+                  {t.hero.ctaCv}
+                </a>
+              </Magnetic>
+              <a href="#contact" className="link-underline ml-1 text-sm text-muted transition-colors hover:text-fg">
+                {t.hero.ctaContact}
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-primary/10 dark:bg-slate-700 text-primary dark:text-accent-light hover:bg-primary/20 dark:hover:bg-slate-600 transition-colors">
-                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
-              </a>
+            </motion.div>
+
+            {/* Meta row */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.2, duration: 0.7 }}
+              className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6"
+            >
+              <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">
+                <MapPin size={13} strokeWidth={1.75} className="text-accent" />
+                {profile.location}
+              </span>
+              <span className="hidden h-3 w-px bg-line sm:block" aria-hidden="true" />
+              <div className="flex items-center gap-2">
+                {socials.map(({ id, label, icon: Icon, href }) => (
+                  <a
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-all duration-300 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+                  >
+                    <Icon size={15} strokeWidth={1.75} />
+                  </a>
+                ))}
+              </div>
             </motion.div>
           </motion.div>
 
-          {/* Right Image */}
+          {/* ------------------------------ Right ----------------------------- */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            style={{ y: portraitY }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex justify-center md:justify-end"
+            transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+            className="relative min-w-0 lg:col-span-5"
           >
-            <div className="relative w-72 h-96">
-              <div className="absolute inset-0 bg-gradient-to-br from-accent to-accent-light rounded-2xl opacity-20 blur-2xl"></div>
-              <motion.img
-                src="/1.jpg"
-                alt="Michaël Fanasina"
-                className="relative w-full h-full object-cover rounded-2xl shadow-2xl"
-                whileHover={{ scale: 1.02 }}
+            <div className="relative mx-auto w-full max-w-[17rem] xs:max-w-[20rem] sm:max-w-[22rem] lg:max-w-none">
+              {/* Offset accent frame */}
+              <span
+                aria-hidden="true"
+                className="absolute -right-3 -top-3 h-full w-full rounded-[1.75rem] border border-accent/45"
               />
+              <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface">
+                <img
+                  src={profile.portrait}
+                  alt={profile.fullName}
+                  width="720"
+                  height="960"
+                  loading="eager"
+                  className="duotone aspect-[3/4] w-full object-cover transition-transform duration-[1.2s] ease-swift hover:scale-[1.04]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-accent/35 via-transparent to-transparent mix-blend-multiply"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-bg to-transparent"
+                />
+
+                <div className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1 sm:inset-x-4 sm:bottom-4 sm:gap-1.5">
+                  {highlights.map(({ id, icon: Icon, ...labels }) => (
+                    <span
+                      key={id}
+                      className="flex items-center gap-1 rounded-full border border-line bg-bg/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wide text-fg backdrop-blur sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-wider"
+                    >
+                      <Icon size={11} strokeWidth={2} className="text-accent" />
+                      {labels[lang]}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Floating year badge */}
+              <motion.div
+                animate={{ y: [0, -9, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -left-4 top-10 hidden rounded-2xl border border-line bg-surface/90 px-4 py-3 backdrop-blur lg:block"
+              >
+                <p className="font-display text-2xl font-semibold leading-none text-accent">4+</p>
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">
+                  {lang === 'fr' ? "ans d'exp." : 'yrs exp.'}
+                </p>
+              </motion.div>
             </div>
           </motion.div>
         </div>
-      </div>
+
+        {/* Scroll cue */}
+        <motion.a
+          href="#about"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.5, duration: 0.8 }}
+          className="mt-14 hidden items-center gap-2 font-mono text-[10px] uppercase tracking-label text-muted transition-colors hover:text-accent lg:inline-flex"
+        >
+          <motion.span
+            animate={{ y: [0, 5, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="grid h-7 w-7 place-items-center rounded-full border border-line"
+          >
+            <ArrowDown size={12} strokeWidth={2} />
+          </motion.span>
+          {t.hero.scroll}
+        </motion.a>
+      </motion.div>
     </section>
   )
 }
